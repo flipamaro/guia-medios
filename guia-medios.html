@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historia de los Medios en México</title>
+    
+    <!-- Tailwind CSS (Estilos sin instalación) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fuente Google Fonts (Merriweather para toque editorial) -->
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,700;0,900;1,300&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <!-- Iconos Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, .serif { font-family: 'Merriweather', serif; }
+        
+        /* Animaciones suaves */
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+        .slide-up { animation: slideUp 0.4s ease-out; }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        
+        .option-btn:hover { transform: translateY(-2px); }
+        .option-btn:active { transform: translateY(0); }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 min-h-screen flex flex-col">
+
+    <!-- HEADER -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-10 shadow-sm">
+        <div class="max-w-3xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i data-lucide="newspaper" class="w-6 h-6 text-black"></i>
+                <h1 class="text-lg font-bold tracking-tight text-gray-900">Desarrollo de los Medios</h1>
+            </div>
+            <div class="text-xs font-semibold uppercase tracking-widest text-gray-500 hidden sm:block">
+                Guía de Estudio
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow max-w-3xl mx-auto px-4 py-8 w-full">
+        
+        <!-- PANTALLA DE INICIO -->
+        <div id="start-screen" class="flex flex-col items-center justify-center py-12 text-center fade-in">
+            <div class="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center mb-6">
+                <i data-lucide="book-open" class="w-10 h-10 text-gray-700"></i>
+            </div>
+            <h2 class="text-4xl font-black text-gray-900 mb-4 leading-tight">Historia de los Medios<br>Colectivos en México</h2>
+            <p class="text-lg text-gray-600 max-w-lg mb-8 leading-relaxed font-light">
+                Un recorrido interactivo desde la prensa virreinal, las disputas del siglo XIX y el Porfiriato, hasta la era de la radio, la televisión y los satélites.
+            </p>
+            
+            <div class="grid grid-cols-2 gap-4 text-sm text-gray-500 mb-8 border-t border-b border-gray-200 py-4 w-full max-w-md">
+                <div class="flex items-center justify-center gap-2">
+                    <i data-lucide="help-circle" class="w-4 h-4"></i> 40 Preguntas
+                </div>
+                <div class="flex items-center justify-center gap-2">
+                    <i data-lucide="clock" class="w-4 h-4"></i> ~15 Minutos
+                </div>
+            </div>
+
+            <button onclick="startQuiz()" class="bg-black text-white px-8 py-4 rounded text-lg font-medium hover:bg-gray-800 transition-all shadow-lg hover:shadow-xl w-full sm:w-auto">
+                Comenzar Evaluación
+            </button>
+        </div>
+
+        <!-- PANTALLA DE PREGUNTAS (Oculta al inicio) -->
+        <div id="quiz-screen" class="hidden fade-in">
+            <!-- Barra de Progreso -->
+            <div class="mb-6">
+                <div class="flex justify-between text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">
+                    <span id="progress-text">Pregunta 1 / 40</span>
+                    <span id="category-badge" class="text-gray-600 bg-gray-200 px-2 py-0.5 rounded">Categoría</span>
+                </div>
+                <div class="w-full bg-gray-200 h-2 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="bg-black h-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Tarjeta de Pregunta -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                <div class="p-6 sm:p-10">
+                    <h3 id="question-text" class="serif text-2xl font-bold text-gray-900 mb-8 leading-snug">
+                        <!-- Aquí va la pregunta -->
+                    </h3>
+                    
+                    <div id="options-container" class="space-y-3">
+                        <!-- Aquí se inyectan los botones -->
+                    </div>
+                </div>
+
+                <!-- Retroalimentación (Se muestra al responder) -->
+                <div id="feedback-area" class="hidden bg-gray-50 p-6 sm:p-8 border-t border-gray-100 slide-up">
+                    <div class="flex gap-4">
+                        <div id="feedback-icon" class="mt-1"></div>
+                        <div>
+                            <h4 id="feedback-title" class="font-bold text-gray-900 mb-1"></h4>
+                            <p id="feedback-text" class="text-gray-700 text-sm leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex justify-end">
+                        <button id="next-btn" onclick="nextQuestion()" class="bg-black text-white px-6 py-2 rounded font-medium hover:bg-gray-800 flex items-center gap-2">
+                            Siguiente <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANTALLA DE RESULTADOS (Oculta al inicio) -->
+        <div id="result-screen" class="hidden flex flex-col items-center py-12 text-center fade-in">
+            <div class="relative w-40 h-40 mb-8">
+                <svg class="w-full h-full transform -rotate-90">
+                    <circle cx="80" cy="80" r="70" stroke="#e5e7eb" stroke-width="8" fill="transparent"></circle>
+                    <circle id="score-circle" cx="80" cy="80" r="70" stroke="#111827" stroke-width="8" fill="transparent" stroke-dasharray="440" stroke-dashoffset="440" class="transition-all duration-1000"></circle>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <span id="final-score-percent" class="text-4xl font-bold text-gray-900">0%</span>
+                    <span class="text-xs uppercase text-gray-500 font-bold">Aciertos</span>
+                </div>
+            </div>
+            
+            <h2 class="serif text-3xl font-bold text-gray-900 mb-4">Evaluación Completada</h2>
+            <p id="final-message" class="text-gray-600 mb-2 max-w-md mx-auto text-lg"></p>
+            <p id="final-stats" class="text-sm text-gray-400 mb-8 font-mono"></p>
+            
+            <button onclick="restartQuiz()" class="border border-gray-300 bg-white text-gray-900 px-6 py-3 rounded hover:bg-gray-50 font-medium flex items-center gap-2 transition-colors">
+                <i data-lucide="refresh-ccw" class="w-4 h-4"></i> Reiniciar Guía
+            </button>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-gray-100 border-t border-gray-200 py-12 mt-auto">
+        <div class="max-w-3xl mx-auto px-4">
+            <h4 class="text-xs font-bold text-gray-900 uppercase tracking-widest mb-6">Fuentes de Consulta</h4>
+            <div class="grid md:grid-cols-2 gap-8 text-xs text-gray-500 leading-relaxed">
+                <ul class="space-y-2 list-disc pl-4">
+                    <li>Bohmann, K. (1989). <em>Medios de comunicación y sistemas informativos en México</em>. Alianza Editorial.</li>
+                    <li>Fernández Christlieb, F. (1990). <em>Los medios de difusión masiva en México</em>. Juan Pablos Editor.</li>
+                    <li>Musacchio, H. (2016). <em>Historia del periodismo mexicano</em>. Luna Media.</li>
+                </ul>
+                <ul class="space-y-2 list-disc pl-4">
+                    <li>Monsiváis, C. (1980). <em>A ustedes les consta. Antología de la crónica en México</em>. Era.</li>
+                    <li>Sosa, F. (2006). <em>El periodismo en México</em>. Porrúa.</li>
+                    <li>Archivos de la Filmoteca de la UNAM y Fonoteca Nacional.</li>
+                </ul>
+            </div>
+            <div class="mt-8 pt-8 border-t border-gray-200 text-center text-gray-400 text-[10px] uppercase tracking-wider">
+                © 2025 Diseño, Marketing y Comunicación Educativa
+            </div>
+        </div>
+    </footer>
+
+    <!-- LÓGICA DE LA APP (JAVASCRIPT) -->
+    <script>
+        // --- BASE DE DATOS DE PREGUNTAS ---
+        const quizData = [
+            // TEMA 1: ORÍGENES
+            {
+                category: "Prensa Virreinal",
+                question: "¿Cuál es considerado el primer periódico formal impreso en la Nueva España (1722)?",
+                options: ["El Diario de México", "La Gaceta de México", "El Pensador Mexicano"],
+                correct: 1,
+                explanation: "Fundada por Juan Ignacio María de Castorena y Ursúa, 'La Gaceta de México' es el primer periódico formal del continente."
+            },
+            {
+                category: "Prensa Virreinal",
+                question: "¿Qué nombre recibían las hojas informativas previas a la prensa formal distribuidas de mano en mano?",
+                options: ["Hojas Volantes", "Pasquines", "Gacetillas"],
+                correct: 0,
+                explanation: "Las 'Hojas Volantes' narraban sucesos específicos como terremotos o llegadas de virreyes antes de la periodicidad formal."
+            },
+            {
+                category: "Independencia",
+                question: "¿Qué periódico fundado por Miguel Hidalgo en 1810 difundió la causa insurgente?",
+                options: ["El Ilustrador Nacional", "El Despertador Americano", "El Correo"],
+                correct: 1,
+                explanation: "El Despertador Americano fue el primer órgano informativo de la insurgencia, impreso en Guadalajara."
+            },
+            {
+                category: "Siglo XIX",
+                question: "¿Cuál fue el primer diario (publicación diaria) de México, fundado en 1805?",
+                options: ["Diario de México", "El Siglo XIX", "El Monitor"],
+                correct: 0,
+                explanation: "El 'Diario de México', de Bustamante y Villaurrutia, fue el primero en circular diariamente."
+            },
+            // TEMA 2: DISPUTAS POLÍTICAS
+            {
+                category: "Liberales vs Conservadores",
+                question: "¿Qué artículo de la Constitución de 1857 consagró la libertad de imprenta?",
+                options: ["Artículo 3", "Artículo 7", "Artículo 27"],
+                correct: 1,
+                explanation: "El Artículo 7 estableció la libertad de imprenta como garantía individual inviolable."
+            },
+            {
+                category: "Liberales vs Conservadores",
+                question: "¿Qué periódico liberal fundado por Ignacio Cumplido fue clave a mediados del S. XIX?",
+                options: ["El Universal", "El Siglo Diez y Nueve", "La Orquesta"],
+                correct: 1,
+                explanation: "El Siglo Diez y Nueve publicó a los grandes pensadores liberales de la Reforma."
+            },
+            {
+                category: "Liberales vs Conservadores",
+                question: "¿Cuál era la función principal de la prensa del siglo XIX?",
+                options: ["Entretenimiento", "Combate político e ideológico", "Comercial"],
+                correct: 1,
+                explanation: "Se le conoce como 'Prensa de Combate', usada como arma política entre facciones."
+            },
+            // TEMA 3: PORFIRIATO
+            {
+                category: "Porfiriato",
+                question: "¿Qué periódico fundado en 1896 inauguró la prensa industrial moderna en México?",
+                options: ["El Imparcial", "El Dictamen", "El Monitor"],
+                correct: 0,
+                explanation: "'El Imparcial' de Reyes Spíndola bajó costos gracias a maquinaria moderna y subsidios oficiales."
+            },
+            {
+                category: "Porfiriato",
+                question: "¿Cuál fue la política de Porfirio Díaz hacia la prensa?",
+                options: ["Libertad total", "Pan o Palo", "Indiferencia"],
+                correct: 1,
+                explanation: "'Pan' (subsidio) para los amigos y 'Palo' (cárcel/cierre) para los opositores."
+            },
+            {
+                category: "Porfiriato",
+                question: "¿Qué publicación satírica de los Flores Magón combatió al régimen?",
+                options: ["El Ahuizote", "El Hijo del Ahuizote", "Regeneración"],
+                correct: 1,
+                explanation: "'El Hijo del Ahuizote' fue icónico por su crítica feroz y caricaturas anti-reeleccionistas."
+            },
+            // TEMA 4: POSADA
+            {
+                category: "J.G. Posada",
+                question: "¿Cuál fue la técnica de grabado principal de José Guadalupe Posada?",
+                options: ["Fotografía", "Grabado en metal y cincografía", "Óleo"],
+                correct: 1,
+                explanation: "Posada fue maestro del grabado en plomo y metal para ilustrar la prensa popular."
+            },
+            {
+                category: "J.G. Posada",
+                question: "¿A quién criticaba originalmente la 'Calavera Garbancera' (La Catrina)?",
+                options: ["A los indígenas que renegaban de sus raíces", "A los españoles", "A los políticos"],
+                correct: 0,
+                explanation: "Criticaba a quienes vendían garbanzos y pretendían ser europeos, negando su raza."
+            },
+            // TEMA 5: GRANDES DIARIOS
+            {
+                category: "Prensa Siglo XX",
+                question: "¿Quién fundó el periódico 'El Universal' en 1916?",
+                options: ["Rafael Alducin", "Félix Palavicini", "García Valseca"],
+                correct: 1,
+                explanation: "Félix Palavicini lo fundó para apoyar al Congreso Constituyente."
+            },
+            {
+                category: "Prensa Siglo XX",
+                question: "¿En qué año se fundó el periódico 'Excélsior'?",
+                options: ["1910", "1917", "1929"],
+                correct: 1,
+                explanation: "Fundado por Rafael Alducin en 1917, convirtiéndose en 'El Periódico de la Vida Nacional'."
+            },
+            {
+                category: "Prensa Siglo XX",
+                question: "¿Qué organismo controlaba el papel periódico (monopolio estatal)?",
+                options: ["PIPSA", "CONALITEG", "PEMEX"],
+                correct: 0,
+                explanation: "PIPSA controlaba la importación de papel, usándolo como mecanismo de presión política."
+            },
+            // TEMA 6: ORIGEN MEDIOS (RADIO/CINE/TV)
+            {
+                category: "Radio y Cine",
+                question: "¿Quién realizó la primera transmisión experimental de radio en 1921?",
+                options: ["González Camarena", "Constantino de Tárnava", "Azcárraga"],
+                correct: 1,
+                explanation: "Constantino de Tárnava es el pionero con sus experimentos en Monterrey."
+            },
+            {
+                category: "Radio y Cine",
+                question: "¿Qué estación fundada en 1930 se conoce como 'La Voz de la América Latina'?",
+                options: ["XEB", "XEW", "XEQ"],
+                correct: 1,
+                explanation: "La XEW de Emilio Azcárraga Vidaurreta definió la radio comercial en el continente."
+            },
+            {
+                category: "Radio y Cine",
+                question: "¿Primera película sonora mexicana (1931)?",
+                options: ["El Automóvil Gris", "Santa", "Vámonos con Pancho Villa"],
+                correct: 1,
+                explanation: "'Santa' marcó el inicio de la industria del cine sonoro en el país."
+            },
+            {
+                category: "Televisión",
+                question: "¿Cuándo se inauguró la primera estación de TV comercial (Canal 4)?",
+                options: ["1940", "1950", "1968"],
+                correct: 1,
+                explanation: "En 1950 Rómulo O'Farrill inauguró XHTV Canal 4."
+            },
+            // TEMA 7: INFLUENCIAS SOCIOCULTURALES
+            {
+                category: "Cultura de Masas",
+                question: "¿Qué figura infantil surgió en la XEW marcando generaciones?",
+                options: ["Chabelo", "Cri-Cri", "Cepillín"],
+                correct: 1,
+                explanation: "Francisco Gabilondo Soler 'Cri-Cri' debutó en la XEW en 1934."
+            },
+            {
+                category: "Cultura de Masas",
+                question: "¿Qué película de 1936 detonó la 'Época de Oro' del cine?",
+                options: ["Allá en el Rancho Grande", "María Candelaria", "Nosotros los Pobres"],
+                correct: 0,
+                explanation: "Su éxito internacional demostró la viabilidad comercial del cine mexicano."
+            },
+            {
+                category: "Tecnología Mexicana",
+                question: "¿Quién inventó el sistema tricromático secuencial de campos (TV a color)?",
+                options: ["González Camarena", "Alejo Peralta", "Mario Moreno"],
+                correct: 0,
+                explanation: "Guillermo González Camarena patentó su sistema en 1940."
+            },
+            // TEMA 8: TELECOMUNICACIONES
+            {
+                category: "Telecomunicaciones",
+                question: "¿Sistema de satélites lanzado en 1985?",
+                options: ["Morelos", "Solidaridad", "Bicentenario"],
+                correct: 0,
+                explanation: "El Sistema Morelos (I y II) integró las telecomunicaciones nacionales."
+            },
+            {
+                category: "Televisión Privada",
+                question: "¿Qué consorcio nació en 1955 de la fusión de los canales 2, 4 y 5?",
+                options: ["Imevisión", "Telesistema Mexicano", "TV Azteca"],
+                correct: 1,
+                explanation: "Telesistema Mexicano fue el precursor directo de Televisa."
+            },
+            {
+                category: "Competencia TV",
+                question: "¿Qué televisora surgió de la privatización de Imevisión en 1993?",
+                options: ["TV Azteca", "MVS", "Cadena Tres"],
+                correct: 0,
+                explanation: "El Grupo Salinas adquirió el paquete de medios estatales creando TV Azteca."
+            },
+            {
+                category: "Hitos",
+                question: "¿Qué evento de 1968 impulsó las telecomunicaciones vía satélite?",
+                options: ["Mundial de Fútbol", "Juegos Olímpicos", "Visita Papal"],
+                correct: 1,
+                explanation: "México tuvo que modernizarse para transmitir los JJOO a todo el mundo a color."
+            },
+            // MIXTO PARA COMPLETAR 40
+            { category: "Radio", question: "¿Primera estación educativa (1924)?", options: ["Radio UNAM", "Radio Educación", "Radio IPN"], correct: 1, explanation: "Impulsada por Vasconcelos desde la SEP." },
+            { category: "Cine", question: "¿Director de 'Los Olvidados' (1950)?", options: ["Buñuel", "Indio Fernández", "Ismael Rodríguez"], correct: 0, explanation: "Luis Buñuel retrató la pobreza urbana sin concesiones." },
+            { category: "Cine", question: "¿Género dominante en los 70s y 80s?", options: ["Nuevo Cine", "Cine de Ficheras", "Cine de Arte"], correct: 1, explanation: "El cine de ficheras dominó la taquilla en una época de crisis." },
+            { category: "Periodismo", question: "¿Conductor de '24 Horas' por casi 30 años?", options: ["Zabludovsky", "Ochoa", "Ferriz"], correct: 0, explanation: "Jacobo Zabludovsky fue el rostro de las noticias oficiales." },
+            { category: "Radio", question: "¿Evento de 1985 donde la radio fue vital?", options: ["Terremoto", "Mundial", "Elecciones"], correct: 0, explanation: "Ante el colapso de TV y teléfonos, la radio mantuvo informada a la CDMX." },
+            { category: "Prensa", question: "¿Periódico conocido por su nota roja y alto tiraje?", options: ["La Prensa", "El Financiero", "Reforma"], correct: 0, explanation: "'El periódico que dice lo que otros callan' fue líder en ventas." },
+            { category: "Tecnología", question: "¿Qué empresa introdujo la TV por cable en los 60s?", options: ["Cablevisión", "Sky", "Dish"], correct: 0, explanation: "Inició para mejorar la señal en zonas difíciles del Valle de México." },
+            { category: "Prensa", question: "¿Revista literaria modernista de 1894?", options: ["Revista Azul", "Letras", "Savia"], correct: 0, explanation: "Fundada por Gutiérrez Nájera." },
+            { category: "Cine", question: "¿Actor ídolo de la comedia y el caló mexicano?", options: ["Tin Tan", "Cantinflas", "Resortes"], correct: 1, explanation: "Mario Moreno 'Cantinflas' fue el mimo de México." },
+            { category: "Radio", question: "¿Estación pionera en la banda de FM?", options: ["Radio Joya", "Stereo Mil", "Radio UNAM"], correct: 0, explanation: "Radio Joya fue pionera en la Frecuencia Modulada." },
+            { category: "Historia", question: "¿Ley de 1960 que reguló los medios?", options: ["Ley Federal de Radio y TV", "Ley Televisa", "Ley de Medios"], correct: 0, explanation: "Estableció el marco jurídico por décadas." },
+            { category: "Historia", question: "¿Nombre del primer satélite mexicano?", options: ["Morelos I", "Satmex", "Solidaridad"], correct: 0, explanation: "Lanzado desde el transbordador Discovery." },
+            { category: "Prensa", question: "¿Lema de 'El Monitor Republicano'?", options: ["La Constitución y la Reforma", "Verdad y Justicia", "Orden y Progreso"], correct: 0, explanation: "Defendía los ideales liberales." },
+            { category: "TV", question: "¿Programa de TV infantil conducido por Xavier López?", options: ["En Familia", "Chiquilladas", "Burbujas"], correct: 0, explanation: "Duró 48 años al aire." },
+            { category: "Cine", question: "¿Cinefotógrafo legendario de la Época de Oro?", options: ["Gabriel Figueroa", "Lubezki", "Prieto"], correct: 0, explanation: "Creó la estética visual del cielo mexicano." }
+        ];
+
+        // --- ESTADO DE LA APP ---
+        let currentIdx = 0;
+        let score = 0;
+        let answered = false;
+
+        // --- ELEMENTOS DEL DOM ---
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const categoryBadge = document.getElementById('category-badge');
+        
+        const feedbackArea = document.getElementById('feedback-area');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackText = document.getElementById('feedback-text');
+        const feedbackIcon = document.getElementById('feedback-icon');
+        const nextBtn = document.getElementById('next-btn');
+
+        // --- FUNCIONES ---
+
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            currentIdx = 0;
+            score = 0;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answered = false;
+            const data = quizData[currentIdx];
+            
+            // UI Reset
+            feedbackArea.classList.add('hidden');
+            optionsContainer.innerHTML = '';
+            
+            // Textos
+            questionText.textContent = data.question;
+            progressText.textContent = `PREGUNTA ${currentIdx + 1} / ${quizData.length}`;
+            categoryBadge.textContent = data.category;
+            
+            // Barra de progreso
+            const percent = ((currentIdx) / quizData.length) * 100;
+            progressBar.style.width = `${percent}%`;
+
+            // Opciones
+            data.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `option-btn w-full text-left p-4 rounded border border-gray-200 text-gray-700 hover:bg-gray-50 transition-all text-sm sm:text-base font-medium flex justify-between items-center group`;
+                btn.innerHTML = `<span>${opt}</span><i data-lucide="circle" class="w-5 h-5 text-gray-300 group-hover:text-gray-400"></i>`;
+                btn.onclick = () => checkAnswer(idx, btn);
+                optionsContainer.appendChild(btn);
+            });
+            
+            lucide.createIcons();
+        }
+
+        function checkAnswer(selectedIdx, btnElement) {
+            if (answered) return;
+            answered = true;
+            
+            const data = quizData[currentIdx];
+            const buttons = optionsContainer.querySelectorAll('button');
+            
+            // Deshabilitar botones
+            buttons.forEach(b => b.disabled = true);
+
+            // Estilos Correcto/Incorrecto
+            if (selectedIdx === data.correct) {
+                score++;
+                btnElement.className = "w-full text-left p-4 rounded border border-black bg-gray-900 text-white font-medium flex justify-between items-center shadow-md";
+                btnElement.innerHTML = `<span>${data.options[selectedIdx]}</span><i data-lucide="check-circle" class="w-5 h-5 text-green-400"></i>`;
+                showFeedback(true, data.explanation);
+            } else {
+                btnElement.className = "w-full text-left p-4 rounded border border-red-300 bg-red-50 text-red-900 font-medium flex justify-between items-center";
+                btnElement.innerHTML = `<span>${data.options[selectedIdx]}</span><i data-lucide="x-circle" class="w-5 h-5 text-red-500"></i>`;
+                
+                // Mostrar la correcta
+                const correctBtn = buttons[data.correct];
+                correctBtn.className = "w-full text-left p-4 rounded border border-green-200 bg-green-50 text-green-800 font-medium flex justify-between items-center opacity-70";
+                correctBtn.innerHTML = `<span>${data.options[data.correct]}</span><i data-lucide="check-circle" class="w-5 h-5 text-green-600"></i>`;
+                
+                showFeedback(false, data.explanation);
+            }
+            lucide.createIcons();
+        }
+
+        function showFeedback(isCorrect, text) {
+            feedbackArea.classList.remove('hidden');
+            feedbackTitle.textContent = isCorrect ? "¡Respuesta Correcta!" : "Respuesta Incorrecta";
+            feedbackTitle.className = isCorrect ? "font-bold text-green-700 mb-1" : "font-bold text-red-700 mb-1";
+            feedbackText.textContent = text;
+            
+            feedbackIcon.innerHTML = isCorrect 
+                ? `<i data-lucide="check-circle" class="w-6 h-6 text-green-600"></i>`
+                : `<i data-lucide="alert-circle" class="w-6 h-6 text-red-600"></i>`;
+            
+            // Botón siguiente texto
+            if (currentIdx === quizData.length - 1) {
+                nextBtn.innerHTML = `Ver Resultados <i data-lucide="award" class="w-4 h-4"></i>`;
+            } else {
+                nextBtn.innerHTML = `Siguiente <i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+            }
+            
+            lucide.createIcons();
+            
+            // Scroll suave hacia la respuesta
+            feedbackArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function nextQuestion() {
+            if (currentIdx < quizData.length - 1) {
+                currentIdx++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            
+            const percent = Math.round((score / quizData.length) * 100);
+            
+            // Animación del círculo
+            setTimeout(() => {
+                const circle = document.getElementById('score-circle');
+                const offset = 440 - (440 * percent) / 100;
+                circle.style.strokeDashoffset = offset;
+            }, 100);
+            
+            document.getElementById('final-score-percent').textContent = `${percent}%`;
+            document.getElementById('final-stats').textContent = `${score} aciertos de ${quizData.length} preguntas`;
+            
+            const msg = document.getElementById('final-message');
+            if (percent >= 90) msg.textContent = "¡Excelente! Eres un experto en la historia de los medios.";
+            else if (percent >= 70) msg.textContent = "¡Muy bien! Tienes conocimientos sólidos.";
+            else msg.textContent = "Buen esfuerzo. Te recomendamos repasar los temas.";
+        }
+
+        function restartQuiz() {
+            resultScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+            // Resetear círculo
+            document.getElementById('score-circle').style.strokeDashoffset = 440;
+        }
+
+        // Iniciar iconos al cargar
+        lucide.createIcons();
+    </script>
+</body>
+</html>
